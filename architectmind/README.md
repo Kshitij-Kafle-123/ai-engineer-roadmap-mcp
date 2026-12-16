@@ -10,6 +10,7 @@ ArchitectMind is an engineering advisor and context-aware prompt generator for M
 - Optional OpenAI Responses API synthesis for advisor recommendations. It is disabled unless the optional `openai` extra, API key, and model are configured; model usage can incur charges. Curated guidance remains the fallback and the only source of returned references.
 - Project-aware coding and debugging prompt generation.
 - Optional Brave Search adapter. Live research is unavailable until an API key is configured; the key may incur provider charges.
+- A browser-based MCP tester at `/` for connecting with a bearer token and calling tools, reading resources, and getting prompts. The token remains in page memory and is not persisted.
 - `/health` and `/ready`, prototype bearer-token gate or optional OAuth 2.1 resource-server integration, SDK-enforced request-size limit, Redis/Valkey shared rate limiting in production, structured logs, Docker, and Render Blueprint.
 - No user-data database, shell access, external project file access, or deployment actions.
 
@@ -47,7 +48,7 @@ Copy `.env.example` to `.env` for local configuration. In production, set a rand
 
 ## Deployment
 
-Select `architectmind/render.yaml` as the Blueprint file in Render. Its Docker service binds to the platform port and uses `/health`. Free Render services sleep after 15 minutes of inactivity, take about a minute to wake, may restart, and lose local filesystem changes. The app keeps curated knowledge in the repository image and does not require persistent storage. See [deployment details](docs/deployment.md).
+Select `architectmind/render.yaml` as the Blueprint file in Render. Its Docker service binds to the platform port and uses `/health`. After deployment, open the service URL for the browser MCP tester. Free Render services sleep after 15 minutes of inactivity, take about a minute to wake, may restart, and lose local filesystem changes. The app keeps curated knowledge in the repository image and does not require persistent storage. See [deployment details](docs/deployment.md).
 
 ## Roadmap status
 

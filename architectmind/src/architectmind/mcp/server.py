@@ -8,7 +8,7 @@ from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Mount, Route
 
 from architectmind.application.services.advisor import AdvisorService
@@ -25,6 +25,8 @@ from architectmind.mcp.rate_limit import InMemoryRateLimiter, RedisRateLimiter
 from architectmind.research.providers import BraveSearchProvider
 from architectmind.shared.http_logging import HttpLoggingMiddleware
 from architectmind.shared.logging import configure_logging
+from architectmind.web.tester import HTML as TESTER_HTML
+from architectmind.web.tester import JAVASCRIPT as TESTER_JAVASCRIPT
 
 _oauth_verifier: IntrospectionTokenVerifier | None = None
 _llm_provider: OpenAIResponsesProvider | None = None
@@ -335,6 +337,27 @@ async def health(_request):
     return JSONResponse({"status": "ok", "service": "architectmind-mcp"})
 
 
+async def browser_tester(_request):
+    return HTMLResponse(
+        TESTER_HTML,
+        headers={
+            "cache-control": "no-store",
+            "content-security-policy": (
+                "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; "
+                "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            ),
+        },
+    )
+
+
+async def browser_tester_script(_request):
+    return Response(
+        TESTER_JAVASCRIPT,
+        media_type="text/javascript",
+        headers={"cache-control": "no-store"},
+    )
+
+
 async def readiness(request):
     limiter = request.app.state.rate_limiter
     if isinstance(limiter, RedisRateLimiter):
@@ -402,7 +425,13 @@ def create_app():
                 await _llm_provider.aclose()
 
     app = Starlette(
-        routes=[Route("/health", health), Route("/ready", readiness), Mount("/", app=mcp_app)],
+        routes=[
+            Route("/", browser_tester, methods=["GET"]),
+            Route("/tester.js", browser_tester_script, methods=["GET"]),
+            Route("/health", health),
+            Route("/ready", readiness),
+            Mount("/", app=mcp_app),
+        ],
         lifespan=lifespan,
     )
     app.state.rate_limiter = limiter
