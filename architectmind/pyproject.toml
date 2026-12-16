@@ -1,0 +1,46 @@
+[project]
+name = "architectmind-mcp"
+version = "0.1.0"
+description = "Engineering intelligence companion exposed through the Model Context Protocol."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]==2.2.0",
+    "httpx>=0.27,<1",
+    "pydantic>=2.7,<3",
+    "pydantic-settings>=2.2,<3",
+    "redis>=5,<7",
+    "starlette>=0.37,<2",
+    "uvicorn[standard]>=0.30,<1",
+]
+
+[project.optional-dependencies]
+openai = ["openai==3.71.0"]
+langgraph = ["langgraph==1.3.3"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<9",
+    "ruff>=0.5,<1",
+]
+
+[build-system]
+requires = ["hatchling>=1.24,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/architectmind"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+

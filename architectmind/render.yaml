@@ -1,0 +1,33 @@
+services:
+  - type: keyvalue
+    name: architectmind-rate-limit
+    plan: free
+    region: oregon
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+  - type: web
+    name: architectmind-mcp
+    runtime: docker
+    plan: free
+    rootDir: architectmind
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ready
+    envVars:
+      - key: ARCHITECTMIND_ENVIRONMENT
+        value: production
+      - key: ARCHITECTMIND_LOG_LEVEL
+        value: INFO
+      - key: ARCHITECTMIND_TRUSTED_CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: ARCHITECTMIND_BEARER_TOKEN
+        generateValue: true
+      - key: ARCHITECTMIND_RATE_LIMIT_HMAC_KEY
+        generateValue: true
+      - key: ARCHITECTMIND_REDIS_URL
+        fromService:
+          type: keyvalue
+          name: architectmind-rate-limit
+          property: connectionString
+

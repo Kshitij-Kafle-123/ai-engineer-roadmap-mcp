@@ -1,0 +1,8 @@
+[
+  {"question": "I am new to programming. Should my one-user notes app use microservices?", "expected_topics": ["modular monolith", "simplicity", "trade-offs"], "level": "beginner"},
+  {"question": "Should I add Qdrant for 30k chunks if my product already uses PostgreSQL?", "expected_topics": ["pgvector", "retrieval evaluation", "operational trade-offs"], "level": "intermediate"},
+  {"question": "How should an agent retry a tool call that might charge a payment?", "expected_topics": ["idempotency", "bounded retries", "side effects"], "level": "advanced"},
+  {"question": "How do I evaluate citations in a RAG system?", "expected_topics": ["source attribution", "retrieval relevance", "grounding evaluation"], "level": "intermediate"},
+  {"question": "Build me a multi-agent setup for a simple CRUD endpoint", "expected_topics": ["workflow versus agents", "coordination cost", "simpler alternative"], "level": "beginner"}
+]
+
